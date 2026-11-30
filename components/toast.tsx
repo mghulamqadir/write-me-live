@@ -150,7 +150,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       <div
         aria-live="polite"
         aria-atomic="false"
-        className="pointer-events-none fixed top-16 left-1/2 z-[60] flex w-[calc(100%-1.5rem)] max-w-sm -translate-x-1/2 flex-col gap-2 sm:top-auto sm:bottom-6 sm:right-6 sm:left-auto sm:translate-x-0"
+        className="pointer-events-none fixed top-4 right-3 z-[60] flex w-[calc(100%-1.5rem)] max-w-xs flex-col gap-2 sm:top-5 sm:right-5 sm:max-w-sm"
       >
         {toasts.map((toast) => (
           <div
