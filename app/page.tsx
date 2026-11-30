@@ -44,27 +44,27 @@ export default function Home() {
   }
 
   return (
-    <main className="luxury-shell flex min-h-screen flex-col justify-between px-4 py-6 sm:px-8 sm:py-8">
+    <main className="luxury-shell flex min-h-dvh flex-col justify-between px-4 py-4 sm:px-8 sm:py-8">
       <ConstellationBackground />
 
       {/* Top Navigation Bar */}
-      <header className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="flex size-9 items-center justify-center rounded-xl bg-gradient-to-tr from-emerald-600 via-teal-500 to-emerald-400 p-2 shadow-lg shadow-emerald-950/50">
-            <svg className="size-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <header className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 sm:gap-3">
+          <div className="flex size-8 sm:size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-emerald-600 via-teal-500 to-emerald-400 p-1.5 sm:p-2 shadow-lg shadow-emerald-950/50">
+            <svg className="size-4 sm:size-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
             </svg>
           </div>
           <div>
-            <div className="flex items-center gap-1.5 leading-none">
-              <span className="font-bold tracking-tight text-emerald-400 text-base">Write Me</span>
-              <span className="font-bold tracking-tight text-[var(--text-primary)] text-base">Live</span>
+            <div className="flex items-center gap-1 leading-none whitespace-nowrap">
+              <span className="font-bold tracking-tight text-emerald-400 text-sm sm:text-base">Write Me</span>
+              <span className="font-bold tracking-tight text-[var(--text-primary)] text-sm sm:text-base">Live</span>
             </div>
-            <p className="text-[10px] font-semibold tracking-widest text-[var(--text-muted)] mt-0.5">COLLABORATIVE WORKSPACE</p>
+            <p className="hidden sm:block text-[10px] font-semibold tracking-widest text-[var(--text-muted)] mt-0.5">COLLABORATIVE WORKSPACE</p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           <div className="status-badge-active hidden sm:inline-flex">
             <span className="pulse-dot" />
             <span>Ready for Sessions</span>
@@ -74,20 +74,20 @@ export default function Home() {
       </header>
 
       {/* Main Content Area */}
-      <div className="relative z-10 mx-auto my-auto w-full max-w-3xl py-8">
+      <div className="relative z-10 mx-auto my-auto w-full max-w-3xl py-5 sm:py-8">
         {/* Center Hero Heading */}
-        <div className="text-center mb-8">
-          <h1 className="hero-heading flex items-center justify-center gap-2.5">
+        <div className="text-center mb-5 sm:mb-8">
+          <h1 className="hero-heading flex items-center justify-center gap-2">
             <span className="brand-gradient">Write Me</span>
             <span className="text-[var(--text-primary)]">Live</span>
           </h1>
-          <p className="theme-subtitle mx-auto mt-3 max-w-lg text-sm sm:text-base font-normal">
+          <p className="theme-subtitle mx-auto mt-2 sm:mt-3 max-w-lg text-sm sm:text-base font-normal px-2">
             Real-time, two-person collaborative writing with instant sync and zero signups.
           </p>
         </div>
 
-        {/* Main Composer Card (Reference Style) */}
-        <form onSubmit={submit} className="glass-card rounded-2xl p-6 sm:p-8">
+        {/* Main Composer Card */}
+        <form onSubmit={submit} className="glass-card rounded-2xl p-5 sm:p-8">
           {/* Card Header */}
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border)] pb-5">
             <div className="flex items-center gap-3">
@@ -180,18 +180,18 @@ export default function Home() {
               onChange={(event) => setName(event.target.value)}
               maxLength={40}
               placeholder="e.g. Ayesha or Lead Writer..."
-              className="theme-input mt-2 h-12 w-full rounded-xl px-4 text-sm font-medium outline-none"
+              className="theme-input mt-2 h-12 w-full rounded-xl px-4 text-base sm:text-sm font-medium outline-none"
             />
           </div>
 
           {error ? <p className="theme-error mt-3 text-xs font-medium">{error}</p> : null}
 
           {/* Action Button */}
-          <div className="mt-8">
+          <div className="mt-6 sm:mt-8">
             <button
               type="submit"
               disabled={isCreating}
-              className="theme-button flex h-12 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold tracking-wide disabled:opacity-60"
+              className="theme-button flex h-12 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold tracking-wide cursor-pointer disabled:opacity-60"
             >
               {isCreating ? (
                 <>

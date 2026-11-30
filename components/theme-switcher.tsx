@@ -95,7 +95,7 @@ export default function ThemeSwitcher() {
         <span className="theme-switcher-mark">
           <ThemeIcon theme={theme} />
         </span>
-        <span className="theme-switcher-label">{labels[theme]}</span>
+        <span className="theme-switcher-label hidden sm:inline">{labels[theme]}</span>
         <span className="theme-switcher-chevron">
           <svg className={`size-3 transition-transform duration-200 ${open ? "rotate-180" : ""}`} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="m6 8 4 4 4-4" />

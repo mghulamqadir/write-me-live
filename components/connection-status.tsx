@@ -16,14 +16,22 @@ export default function ConnectionStatus() {
         ? "Reconnecting…"
         : "Disconnected";
 
+  const shortLabel = isConnected
+    ? "Live"
+    : isConnecting
+      ? "Syncing"
+      : isReconnecting
+        ? "Retry…"
+        : "Offline";
+
   return (
     <div
-      className="status-badge-active"
+      className="status-badge-active shrink-0"
       aria-live="polite"
       title={`Live Connection: ${label}`}
     >
       <span
-        className={`size-2 rounded-full ${
+        className={`size-2 shrink-0 rounded-full ${
           isConnected
             ? "pulse-dot"
             : isConnecting || isReconnecting
@@ -31,7 +39,8 @@ export default function ConnectionStatus() {
               : "bg-red-500"
         }`}
       />
-      <span className="font-medium tracking-wide">{label}</span>
+      <span className="font-medium tracking-wide sm:hidden">{shortLabel}</span>
+      <span className="hidden font-medium tracking-wide sm:inline">{label}</span>
     </div>
   );
 }

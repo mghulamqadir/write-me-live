@@ -13,6 +13,12 @@ export default function Editor() {
 
   const liveblocks = useLiveblocksExtension({ collaborationMode: "yjs", field: "document" });
 
+  function syncCounts(text: string) {
+    setCharCount(text.length);
+    const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+    setWordCount(words);
+  }
+
   const editor = useEditor({
     immediatelyRender: false,
     extensions: [
@@ -35,15 +41,15 @@ export default function Editor() {
       }),
       liveblocks,
     ],
+    onCreate({ editor: currentEditor }) {
+      syncCounts(currentEditor.getText());
+    },
     onUpdate({ editor: currentEditor }) {
-      const text = currentEditor.getText();
-      setCharCount(text.length);
-      const words = text.trim() ? text.trim().split(/\s+/).length : 0;
-      setWordCount(words);
+      syncCounts(currentEditor.getText());
     },
     editorProps: {
       attributes: {
-        class: "min-h-[380px] sm:min-h-[460px] p-5 sm:p-7 outline-none text-[var(--text-primary)] leading-relaxed text-base font-normal",
+        class: "min-h-[260px] sm:min-h-[420px] px-4 pt-6 pb-5 sm:px-7 sm:pt-8 sm:pb-7 outline-none text-[var(--text-primary)] leading-relaxed font-normal",
       },
     },
   });
@@ -63,8 +69,8 @@ export default function Editor() {
   return (
     <div className="w-full">
       {/* Editor Title Bar */}
-      <div className="flex items-center justify-between mb-2.5">
-        <label className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+      <div className="flex items-center justify-between mb-2">
+        <label className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
           LIVE DOCUMENT CANVAS
         </label>
         <div className="flex items-center gap-2">
@@ -78,18 +84,21 @@ export default function Editor() {
       <div className="theme-editor rounded-2xl overflow-hidden transition-all duration-200 focus-within:border-[var(--accent)] focus-within:shadow-[0_0_25px_-5px_color-mix(in_srgb,var(--accent)_20%,transparent)]">
         <EditorContent editor={editor} />
 
-        {/* Editor Bottom Bar (Reference Style) */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] bg-[var(--bg-editor)] px-5 py-3">
-          <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
-            <span className="flex size-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="font-mono text-[11px]">Real-time Yjs CRDT Synchronization</span>
+        {/* Editor Bottom Bar */}
+        <div className="flex items-center justify-between gap-2 border-t border-[var(--border)] bg-[var(--bg-editor)] px-4 py-2.5 sm:px-5 sm:py-3">
+          <div className="flex min-w-0 items-center gap-2 text-xs text-[var(--text-secondary)]">
+            <span className="flex size-2 shrink-0 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="font-mono text-[11px] truncate">
+              <span className="sm:hidden">Yjs CRDT Sync</span>
+              <span className="hidden sm:inline">Real-time Yjs CRDT Synchronization</span>
+            </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={handleCopyDocument}
-              className="theme-outline-button inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-medium"
+              className="theme-outline-button inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 sm:px-3 text-xs font-medium cursor-pointer"
               title="Copy entire document text"
             >
               {copied ? (

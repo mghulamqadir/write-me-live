@@ -3,7 +3,7 @@
 import { FormEvent, useState } from "react";
 import ConstellationBackground from "@/components/constellation-bg";
 
-export default function NamePrompt({ onComplete, onCancel }: { onComplete: () => void; onCancel?: () => void }) {
+export default function NamePrompt({ onComplete, onCancel }: { onComplete: (name: string) => void; onCancel?: () => void }) {
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -12,15 +12,16 @@ export default function NamePrompt({ onComplete, onCancel }: { onComplete: () =>
     event.preventDefault();
     setIsSaving(true);
     setError(null);
+    const chosenName = name.trim() || "Guest Writer";
     try {
       const response = await fetch("/api/identity", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: name || "Guest Writer" }),
+        body: JSON.stringify({ name: chosenName }),
       });
       const result = (await response.json()) as { ok?: boolean; message?: string };
       if (!response.ok || !result.ok) throw new Error(result.message ?? "Please enter a valid name.");
-      onComplete();
+      onComplete(chosenName);
     } catch (submissionError) {
       setError(submissionError instanceof Error ? submissionError.message : "Please enter a valid name.");
       setIsSaving(false);
@@ -31,7 +32,7 @@ export default function NamePrompt({ onComplete, onCancel }: { onComplete: () =>
     <main className="luxury-shell flex min-h-screen items-center justify-center px-4 py-8">
       <ConstellationBackground />
 
-      <form onSubmit={submit} className="glass-card relative z-10 w-full max-w-md rounded-2xl p-6 sm:p-8">
+      <form onSubmit={submit} className="glass-card relative z-10 w-full max-w-md rounded-2xl p-5 sm:p-8">
         {/* Header */}
         <div className="flex items-center gap-3 border-b border-[var(--border)] pb-4">
           <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-emerald-950/60 text-emerald-400 border border-emerald-800/40">
@@ -59,7 +60,7 @@ export default function NamePrompt({ onComplete, onCancel }: { onComplete: () =>
             onChange={(event) => setName(event.target.value)}
             maxLength={40}
             placeholder="e.g. Co-Author or Ayesha..."
-            className="theme-input mt-2 h-12 w-full rounded-xl px-4 text-sm font-medium outline-none"
+            className="theme-input mt-2 h-12 w-full rounded-xl px-4 text-base sm:text-sm font-medium outline-none"
           />
           {error ? <p className="theme-error mt-2 text-xs font-medium" role="alert">{error}</p> : null}
         </div>

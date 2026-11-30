@@ -40,27 +40,27 @@ export default function RoomError({
   const isNotFound = code === "ROOM_NOT_FOUND";
 
   return (
-    <main className="luxury-shell flex min-h-screen flex-col justify-between px-4 py-6 sm:px-8 sm:py-8">
+    <main className="luxury-shell flex min-h-dvh flex-col justify-between px-4 py-4 sm:px-8 sm:py-8">
       <ConstellationBackground />
 
       {/* Top Navigation Bar */}
-      <header className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between gap-4">
-        <Link href="/" className="flex items-center gap-3 group">
-          <div className="flex size-9 items-center justify-center rounded-xl bg-gradient-to-tr from-emerald-600 via-teal-500 to-emerald-400 p-2 shadow-lg shadow-emerald-950/50 group-hover:scale-105 transition-transform">
-            <svg className="size-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <header className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between gap-3">
+        <Link href="/" className="flex items-center gap-2.5 sm:gap-3 group">
+          <div className="flex size-8 sm:size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-emerald-600 via-teal-500 to-emerald-400 p-1.5 sm:p-2 shadow-lg shadow-emerald-950/50 group-hover:scale-105 transition-transform">
+            <svg className="size-4 sm:size-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
             </svg>
           </div>
           <div>
-            <div className="flex items-center gap-1.5 leading-none">
-              <span className="font-bold tracking-tight text-emerald-400 text-base">Write Me</span>
-              <span className="font-bold tracking-tight text-[var(--text-primary)] text-base">Live</span>
+            <div className="flex items-center gap-1 leading-none whitespace-nowrap">
+              <span className="font-bold tracking-tight text-emerald-400 text-sm sm:text-base">Write Me</span>
+              <span className="font-bold tracking-tight text-[var(--text-primary)] text-sm sm:text-base">Live</span>
             </div>
-            <p className="text-[10px] font-semibold tracking-widest text-[var(--text-muted)] mt-0.5">COLLABORATIVE WORKSPACE</p>
+            <p className="hidden sm:block text-[10px] font-semibold tracking-widest text-[var(--text-muted)] mt-0.5">COLLABORATIVE WORKSPACE</p>
           </div>
         </Link>
 
-        <div className="flex items-center gap-2.5 sm:gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           <ThemeSwitcher />
         </div>
       </header>
@@ -98,18 +98,12 @@ export default function RoomError({
           </div>
         ) : null}
 
-        <div className="mt-7 flex flex-col sm:flex-row gap-3">
+        <div className="mt-7 flex">
           <Link
             href="/"
             className="theme-button flex-1 inline-flex h-11 items-center justify-center rounded-xl text-xs font-semibold tracking-wide"
           >
             Create a New Live Room →
-          </Link>
-          <Link
-            href="/"
-            className="theme-outline-button flex-1 inline-flex h-11 items-center justify-center rounded-xl text-xs font-medium tracking-wide"
-          >
-            Back to Workspace
           </Link>
         </div>
       </section>

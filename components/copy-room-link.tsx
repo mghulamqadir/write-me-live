@@ -46,7 +46,7 @@ export default function CopyRoomLink({ roomId }: { roomId?: string }) {
         onClick={openModal}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
-        className="theme-outline-button inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:ring-offset-2"
+        className="theme-outline-button inline-flex h-8 sm:h-9 shrink-0 items-center gap-1.5 rounded-full px-2.5 sm:px-3.5 text-[11px] sm:text-xs font-medium whitespace-nowrap cursor-pointer"
         title="Show QR code to share this room"
       >
         <svg className="size-3.5 text-[var(--text-secondary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -63,13 +63,14 @@ export default function CopyRoomLink({ roomId }: { roomId?: string }) {
           <path d="M21 12v.01" />
           <path d="M12 21v-1" />
         </svg>
-        <span>Share Room</span>
+        <span className="sm:hidden">Share</span>
+        <span className="hidden sm:inline">Share Room</span>
       </button>
 
       {isOpen && roomUrl
         ? createPortal(
             <div
-              className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+              className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-4"
               onClick={(event) => {
                 if (event.target === event.currentTarget) setIsOpen(false);
               }}
@@ -78,7 +79,7 @@ export default function CopyRoomLink({ roomId }: { roomId?: string }) {
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="share-room-title"
-                className="glass-card relative w-full max-w-sm rounded-2xl p-6 shadow-2xl space-y-5"
+                className="glass-card modal-panel relative w-full max-w-sm rounded-2xl p-5 sm:p-6 shadow-2xl space-y-5"
               >
                 <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
                   <div className="flex items-center gap-2">
@@ -91,17 +92,17 @@ export default function CopyRoomLink({ roomId }: { roomId?: string }) {
                     type="button"
                     onClick={() => setIsOpen(false)}
                     aria-label="Close QR code modal"
-                    className="text-[var(--text-muted)] hover:text-[var(--text-primary)] text-sm cursor-pointer"
+                    className="flex size-7 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)] text-sm cursor-pointer transition-colors"
                   >
                     ✕
                   </button>
                 </div>
 
-                <div className="flex flex-col items-center gap-3 text-center">
-                  <div className="flex items-center justify-center rounded-2xl bg-white p-4 shadow-lg">
+                <div className="flex flex-col items-center gap-3.5 text-center">
+                  <div className="flex items-center justify-center rounded-2xl bg-white p-3.5 sm:p-4 shadow-lg">
                     <QRCodeSVG
                       value={roomUrl}
-                      size={208}
+                      size={188}
                       level="M"
                       bgColor="#FFFFFF"
                       fgColor="#070A09"
@@ -115,9 +116,9 @@ export default function CopyRoomLink({ roomId }: { roomId?: string }) {
                   </p>
 
                   {roomId ? (
-                    <div className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] px-3 py-1 font-mono text-[11px] text-[var(--text-muted)]">
+                    <div className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] px-3 py-1 font-mono text-[11px] text-[var(--text-muted)]">
                       <span>Room ID:</span>
-                      <span className="text-emerald-400 font-semibold">{roomId}</span>
+                      <span className="truncate text-emerald-400 font-semibold">{roomId}</span>
                     </div>
                   ) : null}
                 </div>
