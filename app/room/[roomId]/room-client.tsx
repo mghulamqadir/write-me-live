@@ -7,13 +7,17 @@ import CopyRoomLink from "@/components/copy-room-link";
 import NamePrompt from "@/components/name-prompt";
 import ThemeSwitcher from "@/components/theme-switcher";
 import ConstellationBackground from "@/components/constellation-bg";
-import { LiveblocksProvider, RoomProvider, useErrorListener } from "@/liveblocks.config";
+import { LiveblocksProvider, RoomProvider, useErrorListener, useOthers, useSelf } from "@/liveblocks.config";
 import Editor from "./editor";
 import Presence from "./presence";
 import RoomError from "./room-error";
 import Link from "next/link";
 
 function RoomContents({ roomId }: { roomId: string }) {
+  const others = useOthers();
+  const self = useSelf();
+  const isRoomFull = others.length + (self ? 1 : 0) >= 2;
+
   return (
     <main className="luxury-shell flex min-h-dvh flex-col justify-between px-3 py-4 sm:px-8 sm:py-8">
       <ConstellationBackground />
@@ -39,7 +43,7 @@ function RoomContents({ roomId }: { roomId: string }) {
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
           <ConnectionStatus />
-          <CopyRoomLink roomId={roomId} />
+          <CopyRoomLink roomId={roomId} isRoomFull={isRoomFull} />
           <ThemeSwitcher />
         </div>
       </header>

@@ -5,11 +5,25 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useToast } from "@/components/toast";
 
-export default function CopyRoomLink({ roomId }: { roomId?: string }) {
+export default function CopyRoomLink({
+  roomId,
+  isRoomFull = false,
+}: {
+  roomId?: string;
+  isRoomFull?: boolean;
+}) {
   const [isOpen, setIsOpen] = useState(false);
+  const [prevIsRoomFull, setPrevIsRoomFull] = useState(isRoomFull);
   const [roomUrl, setRoomUrl] = useState("");
   const [copied, setCopied] = useState(false);
   const { show: showToast } = useToast();
+
+  if (isRoomFull !== prevIsRoomFull) {
+    setPrevIsRoomFull(isRoomFull);
+    if (isRoomFull && isOpen) {
+      setIsOpen(false);
+    }
+  }
 
   useEffect(() => {
     if (!isOpen) return;
