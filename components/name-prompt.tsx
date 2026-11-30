@@ -2,11 +2,13 @@
 
 import { FormEvent, useState } from "react";
 import ConstellationBackground from "@/components/constellation-bg";
+import { useToast } from "@/components/toast";
 
 export default function NamePrompt({ onComplete, onCancel }: { onComplete: (name: string) => void; onCancel?: () => void }) {
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const { show: showToast } = useToast();
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -21,9 +23,19 @@ export default function NamePrompt({ onComplete, onCancel }: { onComplete: (name
       });
       const result = (await response.json()) as { ok?: boolean; message?: string };
       if (!response.ok || !result.ok) throw new Error(result.message ?? "Please enter a valid name.");
+      showToast({
+        title: `Joined as ${chosenName}`,
+        variant: "success",
+      });
       onComplete(chosenName);
     } catch (submissionError) {
-      setError(submissionError instanceof Error ? submissionError.message : "Please enter a valid name.");
+      const message = submissionError instanceof Error ? submissionError.message : "Please enter a valid name.";
+      setError(message);
+      showToast({
+        title: "Invalid display name",
+        description: message,
+        variant: "error",
+      });
       setIsSaving(false);
     }
   }

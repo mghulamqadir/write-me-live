@@ -5,11 +5,13 @@ import Placeholder from "@tiptap/extension-placeholder";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { useState } from "react";
+import { useToast } from "@/components/toast";
 
 export default function Editor() {
   const [charCount, setCharCount] = useState(0);
   const [wordCount, setWordCount] = useState(0);
   const [copied, setCopied] = useState(false);
+  const { show: showToast } = useToast();
 
   const liveblocks = useLiveblocksExtension({ collaborationMode: "yjs", field: "document" });
 
@@ -57,12 +59,30 @@ export default function Editor() {
   async function handleCopyDocument() {
     if (!editor) return;
     const text = editor.getText();
+    if (!text.trim()) {
+      showToast({
+        title: "Nothing to copy yet",
+        description: "Write something in the canvas first.",
+        variant: "info",
+      });
+      return;
+    }
+
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
+      showToast({
+        title: "Document copied",
+        description: "Canvas text copied to clipboard.",
+        variant: "success",
+      });
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Fallback
+      showToast({
+        title: "Copy failed",
+        description: "Clipboard permission was denied.",
+        variant: "error",
+      });
     }
   }
 

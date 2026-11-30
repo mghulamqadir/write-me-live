@@ -1,5 +1,6 @@
 "use client";
 
+import { useToast } from "@/components/toast";
 import { useOthers, useSelf, useUpdateMyPresence } from "@/liveblocks.config";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -15,6 +16,7 @@ export default function Presence() {
   const others = useOthers();
   const self = useSelf();
   const updateMyPresence = useUpdateMyPresence();
+  const { show: showToast } = useToast();
 
   const [isEditing, setIsEditing] = useState(false);
   const selfName = self?.presence?.name || self?.info?.name || "You";
@@ -22,8 +24,51 @@ export default function Presence() {
   const [nameInput, setNameInput] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const previousOthersRef = useRef<Map<number, string> | null>(null);
 
   const count = others.length + (self ? 1 : 0);
+
+  useEffect(() => {
+    const currentMap = new Map<number, string>();
+    for (const user of others) {
+      const displayName = user.presence?.name || user.info?.name || "Guest Writer";
+      currentMap.set(user.connectionId, displayName);
+    }
+
+    if (previousOthersRef.current === null) {
+      previousOthersRef.current = currentMap;
+      return;
+    }
+
+    const prevMap = previousOthersRef.current;
+
+    for (const [connectionId, displayName] of currentMap) {
+      const prevName = prevMap.get(connectionId);
+      if (prevName === undefined) {
+        showToast({
+          title: `${displayName} joined the room`,
+          description: "Ready to collaborate in real time.",
+          variant: "join",
+        });
+      } else if (prevName !== displayName) {
+        showToast({
+          title: `${prevName} renamed to ${displayName}`,
+          variant: "info",
+        });
+      }
+    }
+
+    for (const [connectionId, prevName] of prevMap) {
+      if (!currentMap.has(connectionId)) {
+        showToast({
+          title: `${prevName} left the room`,
+          variant: "leave",
+        });
+      }
+    }
+
+    previousOthersRef.current = currentMap;
+  }, [others, showToast]);
 
   useEffect(() => {
     if (!isEditing) return;
@@ -59,8 +104,19 @@ export default function Presence() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: trimmed }),
       });
+      if (trimmed !== selfName) {
+        showToast({
+          title: "Display name updated",
+          description: `You are now shown as ${trimmed}.`,
+          variant: "success",
+        });
+      }
     } catch {
-      // Ignored
+      showToast({
+        title: "Updated live only",
+        description: "Name synced for this session, but couldn't be saved to cookies.",
+        variant: "warning",
+      });
     }
 
     setIsSaving(false);

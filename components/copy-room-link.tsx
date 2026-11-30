@@ -3,11 +3,13 @@
 import { QRCodeSVG } from "qrcode.react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { useToast } from "@/components/toast";
 
 export default function CopyRoomLink({ roomId }: { roomId?: string }) {
   const [isOpen, setIsOpen] = useState(false);
   const [roomUrl, setRoomUrl] = useState("");
   const [copied, setCopied] = useState(false);
+  const { show: showToast } = useToast();
 
   useEffect(() => {
     if (!isOpen) return;
@@ -33,9 +35,18 @@ export default function CopyRoomLink({ roomId }: { roomId?: string }) {
     try {
       await navigator.clipboard.writeText(roomUrl);
       setCopied(true);
+      showToast({
+        title: "Room link copied",
+        description: "Share the link or scan the QR code.",
+        variant: "success",
+      });
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Clipboard write fallback
+      showToast({
+        title: "Copy failed",
+        description: "Use the QR code to share this room instead.",
+        variant: "error",
+      });
     }
   }
 

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import ThemeSwitcher from "@/components/theme-switcher";
 import ConstellationBackground from "@/components/constellation-bg";
+import { useToast } from "@/components/toast";
 
 async function saveName(name: string) {
   const response = await fetch("/api/identity", {
@@ -21,19 +22,32 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [writerRole, setWriterRole] = useState<"host" | "collaborator">("host");
+  const { show: showToast } = useToast();
 
   async function createRoom() {
     setIsCreating(true);
     setError(null);
+    const chosenName = name.trim() || "Host Writer";
 
     try {
-      await saveName(name || "Host Writer");
+      await saveName(chosenName);
       const response = await fetch("/api/rooms", { method: "POST" });
       const result = (await response.json()) as { roomId?: string; message?: string };
       if (!response.ok || !result.roomId) throw new Error(result.message ?? "Unable to create a room.");
+      showToast({
+        title: "Live room created",
+        description: `Entering room as ${chosenName}…`,
+        variant: "success",
+      });
       router.push(`/room/${result.roomId}`);
     } catch (creationError) {
-      setError(creationError instanceof Error ? creationError.message : "Unable to create a room.");
+      const message = creationError instanceof Error ? creationError.message : "Unable to create a room.";
+      setError(message);
+      showToast({
+        title: "Could not create room",
+        description: message,
+        variant: "error",
+      });
       setIsCreating(false);
     }
   }

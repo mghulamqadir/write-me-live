@@ -1,9 +1,39 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+import { useToast } from "@/components/toast";
 import { useStatus } from "@/liveblocks.config";
 
 export default function ConnectionStatus() {
   const status = useStatus();
+  const { show: showToast } = useToast();
+  const prevStatusRef = useRef(status);
+
+  useEffect(() => {
+    const prev = prevStatusRef.current;
+    if (prev === status) return;
+    prevStatusRef.current = status;
+
+    if (status === "reconnecting" && prev === "connected") {
+      showToast({
+        title: "Connection interrupted",
+        description: "Attempting to reconnect to the room…",
+        variant: "warning",
+      });
+    } else if (status === "connected" && (prev === "reconnecting" || prev === "disconnected")) {
+      showToast({
+        title: "Back online",
+        description: "Realtime sync restored.",
+        variant: "success",
+      });
+    } else if (status === "disconnected" && (prev === "connected" || prev === "reconnecting")) {
+      showToast({
+        title: "Connection lost",
+        description: "Check your internet connection.",
+        variant: "error",
+      });
+    }
+  }, [status, showToast]);
   const isConnected = status === "connected";
   const isConnecting = status === "connecting" || status === "initial";
   const isReconnecting = status === "reconnecting";

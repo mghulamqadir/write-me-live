@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useToast } from "@/components/toast";
 import { getDefaultTheme, isThemeName, THEMES, type ThemeName } from "@/lib/theme";
 
 const labels: Record<ThemeName, string> = {
@@ -31,6 +32,7 @@ export default function ThemeSwitcher() {
   const [open, setOpen] = useState(false);
   const switcherRef = useRef<HTMLDivElement>(null);
   const transitionTimerRef = useRef<number | null>(null);
+  const { show: showToast } = useToast();
 
   useEffect(() => {
     const stored = window.localStorage.getItem("wml_theme");
@@ -53,6 +55,13 @@ export default function ThemeSwitcher() {
     document.documentElement.dataset.theme = nextTheme;
     window.localStorage.setItem("wml_theme", nextTheme);
     document.cookie = `wml_theme=${nextTheme}; Max-Age=31536000; Path=/; SameSite=Lax${window.location.protocol === "https:" ? "; Secure" : ""}`;
+    if (nextTheme !== theme) {
+      showToast({
+        title: `${labels[nextTheme]} theme enabled`,
+        variant: "info",
+        durationMs: 2400,
+      });
+    }
     setTheme(nextTheme);
     setOpen(false);
 
