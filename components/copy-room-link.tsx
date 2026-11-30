@@ -1,13 +1,37 @@
 "use client";
 
-import { useState } from "react";
+import { QRCodeSVG } from "qrcode.react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 
-export default function CopyRoomLink() {
+export default function CopyRoomLink({ roomId }: { roomId?: string }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [roomUrl, setRoomUrl] = useState("");
   const [copied, setCopied] = useState(false);
 
+  useEffect(() => {
+    if (!isOpen) return;
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setIsOpen(false);
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen]);
+
+  function openModal() {
+    setRoomUrl(window.location.href);
+    setCopied(false);
+    setIsOpen(true);
+  }
+
   async function copyLink() {
+    if (!roomUrl) return;
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(roomUrl);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -16,28 +40,109 @@ export default function CopyRoomLink() {
   }
 
   return (
-    <button
-      type="button"
-      onClick={copyLink}
-      className="theme-outline-button inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:ring-offset-2"
-      title="Copy invitation link to clipboard"
-    >
-      {copied ? (
-        <>
-          <svg className="size-3.5 text-[var(--accent)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="m5 13 4 4L19 7" />
-          </svg>
-          <span className="text-[var(--accent)]">Copied!</span>
-        </>
-      ) : (
-        <>
-          <svg className="size-3.5 text-[var(--text-secondary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
-            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-          </svg>
-          <span>Share Room</span>
-        </>
-      )}
-    </button>
+    <>
+      <button
+        type="button"
+        onClick={openModal}
+        aria-haspopup="dialog"
+        aria-expanded={isOpen}
+        className="theme-outline-button inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:ring-offset-2"
+        title="Show QR code to share this room"
+      >
+        <svg className="size-3.5 text-[var(--text-secondary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect width="5" height="5" x="3" y="3" rx="1" />
+          <rect width="5" height="5" x="16" y="3" rx="1" />
+          <rect width="5" height="5" x="3" y="16" rx="1" />
+          <path d="M21 16h-3a2 2 0 0 0-2 2v3" />
+          <path d="M21 21v.01" />
+          <path d="M12 7v3a2 2 0 0 1-2 2H7" />
+          <path d="M3 12h.01" />
+          <path d="M12 3h.01" />
+          <path d="M12 16v.01" />
+          <path d="M16 12h1" />
+          <path d="M21 12v.01" />
+          <path d="M12 21v-1" />
+        </svg>
+        <span>Share Room</span>
+      </button>
+
+      {isOpen && roomUrl
+        ? createPortal(
+            <div
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+              onClick={(event) => {
+                if (event.target === event.currentTarget) setIsOpen(false);
+              }}
+            >
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="share-room-title"
+                className="glass-card relative w-full max-w-sm rounded-2xl p-6 shadow-2xl space-y-5"
+              >
+                <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
+                  <div className="flex items-center gap-2">
+                    <span className="flex size-2 rounded-full bg-emerald-400" />
+                    <h3 id="share-room-title" className="text-sm font-semibold text-[var(--text-primary)]">
+                      Scan to Join Room
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setIsOpen(false)}
+                    aria-label="Close QR code modal"
+                    className="text-[var(--text-muted)] hover:text-[var(--text-primary)] text-sm cursor-pointer"
+                  >
+                    ✕
+                  </button>
+                </div>
+
+                <div className="flex flex-col items-center gap-3 text-center">
+                  <div className="flex items-center justify-center rounded-2xl bg-white p-4 shadow-lg">
+                    <QRCodeSVG
+                      value={roomUrl}
+                      size={208}
+                      level="M"
+                      bgColor="#FFFFFF"
+                      fgColor="#070A09"
+                      marginSize={2}
+                      title="QR code to join this room"
+                    />
+                  </div>
+
+                  <p className="text-xs text-[var(--text-secondary)] max-w-xs leading-relaxed">
+                    Point your co-writer’s camera at this QR code to open the live room immediately.
+                  </p>
+
+                  {roomId ? (
+                    <div className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] px-3 py-1 font-mono text-[11px] text-[var(--text-muted)]">
+                      <span>Room ID:</span>
+                      <span className="text-emerald-400 font-semibold">{roomId}</span>
+                    </div>
+                  ) : null}
+                </div>
+
+                <div className="flex items-center justify-end gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={copyLink}
+                    className="theme-outline-button inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-xs font-medium cursor-pointer"
+                  >
+                    {copied ? "Copied!" : "Copy Link"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsOpen(false)}
+                    className="theme-button flex h-9 items-center justify-center rounded-lg px-4 text-xs font-semibold cursor-pointer"
+                  >
+                    Done
+                  </button>
+                </div>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
+    </>
   );
 }

@@ -37,7 +37,7 @@ function RoomContents({ roomId }: { roomId: string }) {
 
         <div className="flex items-center gap-2.5 sm:gap-3">
           <ConnectionStatus />
-          <CopyRoomLink />
+          <CopyRoomLink roomId={roomId} />
           <ThemeSwitcher />
         </div>
       </header>
